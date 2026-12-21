@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神奇海螺問答系統</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+            background-image: url("https://r2.uploads.tw/2026/12/KXty2uaAOI.webp");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 16px;
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 680px;
+            background-color: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 18px;
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.28);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 85vh;
+            height: 85dvh;
+            max-height: 780px;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+        }
+        .chat-header {
+            background: linear-gradient(135deg, rgba(43, 122, 184, 0.94), rgba(74, 144, 226, 0.94));
+            color: #fff;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+        .chat-title {
+            font-size: 1.15rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 16px;
+            padding: 5px 12px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.2s;
+        }
+        .header-btn:hover {
+            background-color: rgba(255, 255, 255, 0.35);
+        }
+        .chat-box {
+            flex: 1;
+            padding: 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background-color: transparent;
+        }
+        .message {
+            max-width: 82%;
+            padding: 10px 15px;
+            border-radius: 14px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+            word-wrap: break-word;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+        .message.user {
+            align-self: flex-end;
+            background-color: #2b7ab8;
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        .message.bot {
+            align-self: flex-start;
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+        .message.bot.img-reply {
+            padding: 6px;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        .message.bot img {
+            max-width: 100%;
+            width: 340px;
+            height: auto;
+            border-radius: 10px;
+            display: block;
+        }
+        .thinking {
+            font-size: 0.88rem;
+            color: #666;
+            font-style: italic;
+        }
+        .quick-hints {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .hint-chip {
+            background-color: #eaf3fb;
+            color: #2b7ab8;
+            border: 1px solid #c6dff3;
+            border-radius: 14px;
+            padding: 4px 10px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .hint-chip:hover {
+            background-color: #d6e9f9;
+        }
+        .input-area {
+            display: flex;
+            padding: 12px 14px;
+            background-color: rgba(255, 255, 255, 0.92);
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            gap: 10px;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 11px 16px;
+            border: 1px solid #ccc;
+            border-radius: 24px;
+            font-size: 1rem;
+            outline: none;
+            background-color: #fff;
+            transition: border-color 0.2s;
+        }
+        .input-area input:focus {
+            border-color: #2b7ab8;
+        }
+        .input-area button {
+            padding: 0 22px;
+            background-color: #2b7ab8;
+            color: #fff;
+            border: none;
+            border-radius: 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.2s;
+        }
+        .input-area button:hover {
+            background-color: #1f5f91;
+        }
+
+        /* ====== 關鍵字編輯器 Modal ====== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+        .modal-panel {
+            width: 100%;
+            max-width: 820px;
+            height: 88vh;
+            height: 88dvh;
+            max-height: 860px;
+            background-color: #f8fafc;
+            border-radius: 16px;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #2b7ab8, #4a90e2);
+            color: #fff;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .modal-title {
+            font-size: 1.08rem;
+            font-weight: bold;
+        }
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+        .editor-toolbar {
+            padding: 12px 16px;
+            background-color: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .editor-search {
+            flex: 1;
+            min-width: 180px;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .editor-search:focus {
+            border-color: #2b7ab8;
+        }
+        .filter-tabs {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .filter-tab {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+        .filter-tab.active {
+            background-color: #2b7ab8;
+            color: #fff;
+            border-color: #2b7ab8;
+        }
+        .btn-add {
+            background-color: #0d9488;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.84rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-add:hover {
+            background-color: #0f766e;
+        }
+        .editor-tip {
+            padding: 7px 16px;
+            font-size: 0.8rem;
+            color: #475569;
+            background-color: #eff6ff;
+            border-bottom: 1px solid #dbeafe;
+        }
+        .editor-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .editor-empty {
+            text-align: center;
+            color: #64748b;
+            padding: 36px 12px;
+            font-size: 0.95rem;
+        }
+        .editor-card {
+            background-color: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+        .editor-card.is-fallback {
+            border-color: #fcd34d;
+            background-color: #fffbeb;
+        }
+        .editor-thumb-wrap {
+            width: 100px;
+            height: 75px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            color: #64748b;
+            text-align: center;
+            padding: 4px;
+        }
+        .editor-thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .editor-fields {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .editor-row-top {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .field-alt {
+            flex: 1;
+            min-width: 160px;
+            padding: 6px 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #1e293b;
+        }
+        .field-mode {
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            background-color: #fff;
+            color: #1e293b;
+            cursor: pointer;
+        }
+        .btn-del {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            padding: 5px 9px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        .btn-del:hover {
+            background-color: #fecaca;
+        }
+        .field-url {
+            width: 100%;
+            padding: 5px 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            color: #475569;
+            background-color: #f8fafc;
+        }
+        .field-kw-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: #475569;
+        }
+        .field-kw {
+            width: 100%;
+            min-height: 54px;
+            padding: 7px 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-family: inherit;
+            line-height: 1.45;
+            resize: vertical;
+        }
+        .field-kw:disabled {
+            background-color: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+        .field-alt:focus,
+        .field-url:focus,
+        .field-kw:focus {
+            outline: none;
+            border-color: #2b7ab8;
+        }
+        .modal-footer {
+            padding: 12px 16px;
+            background-color: #fff;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .footer-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.84rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+        .btn-danger-outline {
+            background-color: #fff;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.84rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-danger-outline:hover {
+            background-color: #fef2f2;
+        }
+        .btn-primary {
+            background-color: #2b7ab8;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-primary:hover {
+            background-color: #1f5f91;
+        }
+        .btn-export-html {
+            background-color: #4f46e5;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.84rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-export-html:hover {
+            background-color: #4338ca;
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background-color: rgba(15, 23, 42, 0.92);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 24px;
+            font-size: 0.88rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 2000;
+            max-width: 90vw;
+            text-align: center;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 560px) {
+            body {
+                padding: 8px;
+            }
+            .chat-container {
+                height: 94vh;
+                height: 94dvh;
+                border-radius: 14px;
+            }
+            .chat-title {
+                font-size: 1rem;
+            }
+            .message {
+                max-width: 90%;
+            }
+            .message.bot img {
+                width: 260px;
+            }
+            .modal-panel {
+                height: 94vh;
+                height: 94dvh;
+            }
+            .editor-card {
+                flex-direction: column;
+            }
+            .editor-thumb-wrap {
+                width: 100%;
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="chat-title">🐚 神奇海螺問答系統</div>
+            <div class="header-actions">
+                <button type="button" class="header-btn" id="openEditorBtn">編輯關鍵字</button>
+                <button type="button" class="header-btn" id="clearBtn">清空對話</button>
+            </div>
+        </div>
+
+        <div class="chat-box" id="chatBox"></div>
+
+        <form class="input-area" id="chatForm">
+            <input type="text" id="userInput" placeholder="拉動拉環，問神奇海螺一個問題..." autocomplete="off" required="" value="">
+            <button type="submit">送出</button>
+        </form>
+    </div>
+
+    <!-- 關鍵字編輯器 Modal -->
+    <div class="modal-backdrop" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <div class="modal-title" id="editorModalTitle">關鍵字與圖片資料庫編輯器</div>
+                <button type="button" class="modal-close" id="closeEditorBtn" aria-label="關閉">×</button>
+            </div>
+
+            <div class="editor-toolbar">
+                <input type="text" class="editor-search" id="editorSearch" placeholder="搜尋字幕、關鍵字或網址…" value="">
+                <div class="filter-tabs" id="filterTabs">
+                    <button type="button" class="filter-tab active" data-filter="all">全部 (42)</button>
+                    <button type="button" class="filter-tab" data-filter="keyword">關鍵字回覆 (39)</button>
+                    <button type="button" class="filter-tab" data-filter="fallback">預設回覆 (3)</button>
+                </div>
+                <button type="button" class="btn-add" id="addItemBtn">＋ 新增圖片</button>
+            </div>
+
+            <div class="editor-tip">
+                關鍵字請用逗號（<code>,</code> 或 <code>，</code>）、頓號（<code>、</code>）或換行分隔。按「儲存並套用」會存在目前瀏覽器；若要永久寫進檔案分享給別人，請按「下載新版 HTML」。
+            </div>
+
+            <div class="editor-list" id="editorList"></div>
+
+            <div class="modal-footer">
+                <div class="footer-group">
+                    <button type="button" class="btn-danger-outline" id="resetDataBtn">恢復預設</button>
+                    <button type="button" class="btn-secondary" id="importJsonBtn">匯入 JSON</button>
+                    <button type="button" class="btn-secondary" id="exportJsonBtn">匯出 JSON</button>
+                    <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+                </div>
+                <div class="footer-group">
+                    <button type="button" class="btn-export-html" id="downloadHtmlBtn">下載新版 HTML</button>
+                    <button type="button" class="btn-primary" id="saveEditorBtn">儲存並套用</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- 內建資料區（使用「下載新版 HTML」時會自動更新這裡；也可手動編輯 JSON） -->
+    <script id="conchData" type="application/json">
+{
+  "updatedAt": 1797817900640,
+  "imageDatabase": [
+    {
+      "alt": "你現在是在質疑神奇海螺的威力嗎",
+      "url": "https://r2.uploads.tw/2026/12/n8Gwy1rzWi.webp",
+      "keywords": [
+        "真的假的",
+        "懷疑",
+        "質疑",
+        "不信",
+        "騙人",
+        "唬爛",
+        "準不準",
+        "不準",
+        "威力",
+        "太爛",
+        "好爛",
+        "爛透",
+        "廢物海螺",
+        "騙子",
+        "哪有可能",
+        "怎麼可能",
+        "不可能",
+        "唬我",
+        "不相信",
+        "你該不會在騙我吧",
+        "沒用"
+      ]
+    },
+    {
+      "alt": "你好好笑",
+      "url": "https://r2.uploads.tw/2026/12/3RkRjX1Ohw.webp",
+      "keywords": [
+        "好笑",
+        "笑死",
+        "我好笑嗎",
+        "好不好笑",
+        "哈哈",
+        "哈哈哈",
+        "XD",
+        "嘻嘻",
+        "戳中笑點",
+        "幽默感",
+        "很幽默"
+      ]
+    },
+    {
+      "alt": "你好小喔",
+      "url": "https://r2.uploads.tw/2026/12/YeIohpSznU.webp",
+      "keywords": [
+        "好小",
+        "很小",
+        "太小",
+        "小不小",
+        "大不大",
+        "長不長",
+        "尺寸",
+        "大小",
+        "長度",
+        "不夠大",
+        "太短",
+        "短小",
+        "雞雞",
+        "jj",
+        "gg",
+        "老二",
+        "奈米",
+        "迷你"
+      ]
+    },
+    {
+      "alt": "你好傻喔",
+      "url": "https://r2.uploads.tw/2026/12/P5hgNPlmW9.webp",
+      "keywords": [
+        "好傻",
+        "傻瓜",
+        "笨蛋",
+        "好笨",
+        "很笨",
+        "太笨",
+        "好蠢",
+        "很蠢",
+        "太蠢",
+        "智障",
+        "白癡",
+        "白痴",
+        "智商",
+        "笨不笨",
+        "傻不傻",
+        "我笨",
+        "我傻",
+        "聰明嗎",
+        "聰不聰明",
+        "呆瓜",
+        "蠢蛋"
+      ]
+    },
+    {
+      "alt": "你好棒",
+      "url": "https://r2.uploads.tw/2026/12/12ARDyzaki.webp",
+      "keywords": [
+        "好棒",
+        "很棒",
+        "棒不棒",
+        "棒嗎",
+        "厲害",
+        "稱讚",
+        "誇獎",
+        "誇我",
+        "誇誇",
+        "優秀",
+        "做得好",
+        "我成功了",
+        "考過",
+        "及格",
+        "過關",
+        "滿分",
+        "第一名",
+        "加油",
+        "很強",
+        "太強"
+      ]
+    },
+    {
+      "alt": "你好原始生物",
+      "url": "https://r2.uploads.tw/2026/12/I0zAM661GT.webp",
+      "keywords": [
+        "原始",
+        "我沒有手機",
+        "原始生物",
+        "生物",
+        "進化",
+        "演化",
+        "退化",
+        "猴子",
+        "猿人",
+        "猩猩",
+        "野蠻",
+        "落後",
+        "老古板",
+        "我是誰",
+        "是什麼生物",
+        "祖先",
+        "石器"
+      ]
+    },
+    {
+      "alt": "熱呼呼，香噴噴的多汁的美味蟹堡",
+      "url": "https://r2.uploads.tw/2026/12/D1uL34Es5q.webp",
+      "keywords": [
+        "美味蟹堡",
+        "蟹堡",
+        "漢堡",
+        "吃什麼",
+        "午餐",
+        "晚餐",
+        "早餐",
+        "宵夜",
+        "餓了",
+        "好餓",
+        "肚子餓",
+        "想吃",
+        "美食",
+        "好吃",
+        "吃飯",
+        "吃貨",
+        "點餐",
+        "外送",
+        "foodpanda",
+        "ubereats",
+        "麥當勞",
+        "宵夜吃"
+      ]
+    },
+    {
+      "alt": "是哦",
+      "url": "https://r2.uploads.tw/2026/12/w0XkBdf4w4.webp",
+      "keywords": [
+        "是哦",
+        "是喔",
+        "你知道嗎",
+        "跟你說",
+        "告訴你",
+        "聽說",
+        "我喜歡",
+        "我今天",
+        "其實我",
+        "結果我",
+        "我跟你講",
+        "你猜",
+        "才剛",
+        "沒想到",
+        "厲害吧",
+        "酷吧",
+        "屌吧",
+        "猛吧"
+      ]
+    },
+    {
+      "alt": "請問有什麼問題嗎",
+      "url": "https://r2.uploads.tw/2026/12/i7v5Onp6Xf.webp",
+      "keywords": [
+        "有什麼問題",
+        "有問題嗎",
+        "可以問嗎",
+        "請問一下",
+        "想問問題",
+        "問個問題",
+        "我有問題",
+        "找你",
+        "在嗎",
+        "哈囉",
+        "嗨",
+        "你好",
+        "早安",
+        "午安",
+        "打擾",
+        "干嘛",
+        "怎麼了嗎",
+        "需要幫忙嗎"
+      ]
+    },
+    {
+      "alt": "煩耶，你哪來這麼多的問題",
+      "url": "https://r2.uploads.tw/2026/12/AUYMxkbC7x.webp",
+      "keywords": [
+        "問題很多",
+        "好多問題",
+        "這麼多問題",
+        "真的嗎",
+        "一直問",
+        "問個沒完",
+        "煩耶",
+        "煩不煩",
+        "好煩",
+        "很煩",
+        "煩死",
+        "問題一堆",
+        "再問",
+        "囉嗦",
+        "話好多"
+      ]
+    },
+    {
+      "alt": "你已經下定決心了是不是",
+      "url": "https://r2.uploads.tw/2026/12/aEI18QKjXT.webp",
+      "keywords": [
+        "下定決心",
+        "決心",
+        "決定",
+        "確定",
+        "選哪個",
+        "該選",
+        "要不要去",
+        "去不去",
+        "買不買",
+        "辭職",
+        "離職",
+        "放棄",
+        "堅持",
+        "打算",
+        "考慮",
+        "猶豫",
+        "選擇困難",
+        "該不該"
+      ]
+    },
+    {
+      "alt": "你是隻海底雞",
+      "url": "https://r2.uploads.tw/2026/12/yRkjhUvv1I.webp",
+      "keywords": [
+        "海底雞",
+        "我是誰",
+        "膽小",
+        "害怕",
+        "好怕",
+        "怕怕",
+        "不敢",
+        "俗辣",
+        "認輸",
+        "緊張",
+        "嚇死",
+        "退縮",
+        "沒種",
+        "畏懼",
+        "膽子小",
+        "縮了",
+        "弱爆",
+        "怯場"
+      ]
+    },
+    {
+      "alt": "我會救你的可是我要先去刷個牙",
+      "url": "https://r2.uploads.tw/2026/12/atEQif4LzG.webp",
+      "keywords": [
+        "救我",
+        "救命",
+        "救救",
+        "幫幫我",
+        "幫我",
+        "幫忙",
+        "快死",
+        "完蛋",
+        "出事",
+        "急事",
+        "緊急",
+        "刷牙",
+        "牙齒",
+        "蛀牙",
+        "口臭",
+        "來不及",
+        "等一下",
+        "先去",
+        "求救"
+      ]
+    },
+    {
+      "alt": "不要就是要",
+      "url": "https://r2.uploads.tw/2026/12/s3QBDj35oM.webp",
+      "keywords": [
+        "不要",
+        "才不要",
+        "不想",
+        "不想要",
+        "才不",
+        "拒絕",
+        "口是心非",
+        "傲嬌",
+        "沒關係啦",
+        "不用了",
+        "不用啦",
+        "推辭",
+        "假裝不要",
+        "說不要"
+      ]
+    },
+    {
+      "alt": "不要浪費時間呼吸我不是請你來呼吸的",
+      "url": "https://r2.uploads.tw/2026/12/qiY8U7vcq5.webp",
+      "keywords": [
+        "上班",
+        "工作",
+        "打工",
+        "老闆",
+        "主管",
+        "偷懶",
+        "摸魚",
+        "擺爛",
+        "不想動",
+        "好累",
+        "很累",
+        "心好累",
+        "休息",
+        "薪水",
+        "加班",
+        "呼吸",
+        "浪費時間",
+        "睡覺",
+        "想睡",
+        "好想睡",
+        "請假",
+        "開除",
+        "翹班",
+        "翹課"
+      ]
+    },
+    {
+      "alt": "對，事實就是如此",
+      "url": "https://r2.uploads.tw/2026/12/y13h1VDI58.webp",
+      "keywords": [
+        "事實",
+        "真相",
+        "沒錯",
+        "對不對",
+        "是不是這樣",
+        "實話",
+        "誠實",
+        "坦白",
+        "承認",
+        "到底是不是",
+        "說實話",
+        "真的是這樣",
+        "正確嗎"
+      ]
+    },
+    {
+      "alt": "你又要我找警察來捉你嗎",
+      "url": "https://r2.uploads.tw/2026/12/jUOVui2Jms.webp",
+      "keywords": [
+        "警察",
+        "報警",
+        "犯罪",
+        "違法",
+        "犯法",
+        "違規",
+        "搶劫",
+        "打人",
+        "揍人",
+        "殺人",
+        "變態",
+        "騷擾",
+        "跟蹤",
+        "抓起來",
+        "坐牢",
+        "逮捕",
+        "監獄",
+        "通緝",
+        "警察局",
+        "酒駕",
+        "超速"
+      ]
+    },
+    {
+      "alt": "你怎麼還在這裡",
+      "url": "https://r2.uploads.tw/2026/12/IDmTF4qD9G.webp",
+      "keywords": [
+        "還在這裡",
+        "還沒走",
+        "不走",
+        "等很久",
+        "無聊",
+        "好無聊",
+        "回家",
+        "下班",
+        "放學",
+        "離開",
+        "滾開",
+        "待在",
+        "滯留",
+        "留著",
+        "卡在",
+        "怎麼還",
+        "還沒回家",
+        "賴著"
+      ]
+    },
+    {
+      "alt": "是不是有人需要抱抱啊",
+      "url": "https://r2.uploads.tw/2026/12/ScBWjHqxHW.webp",
+      "keywords": [
+        "抱抱",
+        "抱一下",
+        "想抱",
+        "安慰",
+        "討拍",
+        "求安慰",
+        "委屈",
+        "壓力大",
+        "好崩潰",
+        "崩潰",
+        "孤單",
+        "寂寞",
+        "心情不好",
+        "好難過",
+        "想哭",
+        "哭了",
+        "鬱悶",
+        "低潮",
+        "憂鬱",
+        "受傷",
+        "需要愛"
+      ]
+    },
+    {
+      "alt": "你是不是又吃錯過敏藥物了孩子",
+      "url": "https://r2.uploads.tw/2026/12/9QdR0R06I5.webp",
+      "keywords": [
+        "過敏",
+        "吃藥",
+        "吃錯藥",
+        "藥物",
+        "瘋了",
+        "發瘋",
+        "神經病",
+        "有病",
+        "生病",
+        "感冒",
+        "發燒",
+        "頭暈",
+        "頭痛",
+        "看醫生",
+        "不舒服",
+        "醫院",
+        "藥局",
+        "怪怪的",
+        "腦袋",
+        "精神",
+        "打噴嚏",
+        "流鼻水"
+      ]
+    },
+    {
+      "alt": "少來了",
+      "url": "https://r2.uploads.tw/2026/12/c5X5jfk21n.webp",
+      "keywords": [
+        "少來",
+        "真的啦",
+        "才沒有",
+        "我沒有",
+        "保證",
+        "發誓",
+        "絕對",
+        "沒有啦",
+        "騙誰",
+        "鬼才信",
+        "藉口",
+        "我最帥",
+        "我最美",
+        "我超強",
+        "不誇張",
+        "真的沒",
+        "冤枉"
+      ]
+    },
+    {
+      "alt": "我有一點點可愛",
+      "url": "https://r2.uploads.tw/2026/12/1wUOnLhqVs.webp",
+      "keywords": [
+        "我可愛嗎",
+        "可愛嗎",
+        "很可愛",
+        "好可愛",
+        "有一點可愛",
+        "可愛",
+        "賣萌",
+        "卡哇伊",
+        "討喜",
+        "超萌",
+        "萌萌"
+      ]
+    },
+    {
+      "alt": "瘋狂蝸牛來了耶",
+      "url": "https://r2.uploads.tw/2026/12/BWz8eTnMWy.webp",
+      "keywords": [
+        "蝸牛",
+        "小蝸",
+        "好慢",
+        "太慢",
+        "慢吞吞",
+        "龜速",
+        "狂奔",
+        "瘋狂",
+        "發狂",
+        "來了",
+        "遲到",
+        "快遲到",
+        "趕時間",
+        "衝啊",
+        "追我",
+        "速度",
+        "跑太慢"
+      ]
+    },
+    {
+      "alt": "浪漫典雅風情",
+      "url": "https://r2.uploads.tw/2026/12/oKvBLjnIEv.webp",
+      "keywords": [
+        "浪漫",
+        "典雅",
+        "約會",
+        "穿搭",
+        "衣服",
+        "氣質",
+        "優雅",
+        "氛圍",
+        "高級感",
+        "品味",
+        "裝飾",
+        "風格",
+        "時尚",
+        "造型",
+        "藝術",
+        "風情",
+        "質感",
+        "裝潢",
+        "布置",
+        "餐廳"
+      ]
+    },
+    {
+      "alt": "真的嗎",
+      "url": "https://r2.uploads.tw/2026/12/JMxGC3X66u.webp",
+      "keywords": [
+        "真的嗎",
+        "認真嗎",
+        "真假",
+        "我有",
+        "有可能嗎",
+        "中獎",
+        "發財",
+        "加薪",
+        "升官",
+        "中樂透",
+        "變有錢",
+        "發大財",
+        "好運",
+        "奇蹟",
+        "會成功嗎",
+        "會實現嗎",
+        "真的"
+      ]
+    },
+    {
+      "alt": "你是不是愛上別人了",
+      "url": "https://r2.uploads.tw/2026/12/MqGnRUiQeA.webp",
+      "keywords": [
+        "愛上",
+        "劈腿",
+        "出軌",
+        "綠了",
+        "戴綠帽",
+        "別人",
+        "男友",
+        "女友",
+        "男朋友",
+        "女朋友",
+        "戀愛",
+        "曖昧",
+        "告白",
+        "前任",
+        "前男友",
+        "前女友",
+        "喜歡",
+        "脫單",
+        "桃花",
+        "結婚",
+        "單身",
+        "對象",
+        "另一半"
+      ]
+    },
+    {
+      "alt": "後院還有野生吃人蛤蜊出沒",
+      "url": "https://r2.uploads.tw/2026/12/9DBTtx9hhG.webp",
+      "keywords": [
+        "後院",
+        "蛤蜊",
+        "野生",
+        "出去玩",
+        "出門",
+        "外面",
+        "危險",
+        "怪獸",
+        "妖怪",
+        "鬼屋",
+        "鬧鬼",
+        "恐怖",
+        "可怕",
+        "散步",
+        "旅行",
+        "旅遊",
+        "露營",
+        "郊遊",
+        "安全嗎",
+        "爬山",
+        "海邊",
+        "探險"
+      ]
+    },
+    {
+      "alt": "你好狠的心吶",
+      "url": "https://r2.uploads.tw/2026/12/WxEbl0Mfq7.webp",
+      "keywords": [
+        "狠心",
+        "好狠",
+        "太狠",
+        "無情",
+        "冷血",
+        "殘忍",
+        "過分",
+        "絕情",
+        "傷害",
+        "欺負",
+        "已讀不回",
+        "不回訊息",
+        "不理我",
+        "分手",
+        "絕交",
+        "封鎖",
+        "冷漠",
+        "沒良心",
+        "討厭你",
+        "恨你"
+      ]
+    },
+    {
+      "alt": "沒有人會平白無故對你好對你微笑的",
+      "url": "https://r2.uploads.tw/2026/12/EWawikQ7yf.webp",
+      "keywords": [
+        "對我好",
+        "平白無故",
+        "微笑",
+        "好心",
+        "詐騙",
+        "詐欺",
+        "陷阱",
+        "陰謀",
+        "目的",
+        "動機",
+        "利用",
+        "善良",
+        "請客",
+        "送禮",
+        "推銷",
+        "直銷",
+        "借錢",
+        "投資",
+        "賺大錢",
+        "搭訕",
+        "免費",
+        "白吃",
+        "靠得住"
+      ]
+    },
+    {
+      "alt": "我求求你",
+      "url": "https://r2.uploads.tw/2026/12/xnEFao8LpM.webp",
+      "keywords": [
+        "拜託",
+        "求求",
+        "求你",
+        "求我",
+        "可不可以",
+        "好不好",
+        "拜托",
+        "歐趴",
+        "許願",
+        "求神",
+        "祈禱",
+        "給我",
+        "行不行",
+        "放過我",
+        "高抬貴手",
+        "求原諒",
+        "答應我"
+      ]
+    },
+    {
+      "alt": "只要你記得拿去還就不算是偷",
+      "url": "https://r2.uploads.tw/2026/12/0fjEFFOqM0.webp",
+      "keywords": [
+        "偷東西",
+        "偷拿",
+        "偷窺",
+        "偷看",
+        "算偷嗎",
+        "借用",
+        "不還",
+        "沒還",
+        "拿去還",
+        "欠錢",
+        "還錢",
+        "順手",
+        "撿到",
+        "霸佔",
+        "白嫖",
+        "A走",
+        "盜用",
+        "偷走了",
+        "偷了"
+      ]
+    },
+    {
+      "alt": "可愛美麗的捲髮美女",
+      "url": "https://r2.uploads.tw/2026/12/E97XiShMfM.webp",
+      "keywords": [
+        "你是誰",
+        "捲毛",
+        "燙髮",
+        "髮型",
+        "頭髮",
+        "剪頭髮",
+        "美女",
+        "美麗",
+        "漂亮",
+        "漂不漂亮",
+        "美嗎",
+        "化妝",
+        "素顏",
+        "顏值",
+        "女神",
+        "正嗎",
+        "自拍",
+        "變美",
+        "保養"
+      ]
+    },
+    {
+      "alt": "羞羞臉",
+      "url": "https://r2.uploads.tw/2026/12/HHz4UORTiX.webp",
+      "keywords": [
+        "羞羞",
+        "羞羞臉",
+        "羞恥",
+        "害羞",
+        "丟臉",
+        "臉紅",
+        "尷尬",
+        "不好意思",
+        "不要臉",
+        "色色",
+        "瑟瑟",
+        "好色",
+        "A片",
+        "看片",
+        "黃片",
+        "裸體",
+        "沒穿",
+        "你的哀居",
+        "社死",
+        "內褲",
+        "偷看洗澡"
+      ]
+    },
+    {
+      "alt": "你好可愛美眉",
+      "url": "https://r2.uploads.tw/2026/12/biaJnztktr.webp",
+      "keywords": [
+        "美眉",
+        "妹妹",
+        "正妹",
+        "撩妹",
+        "搭訕",
+        "把妹",
+        "追女生",
+        "追她",
+        "女神",
+        "甜美",
+        "約會嗎",
+        "約嗎",
+        "寶貝",
+        "你好",
+        "姊姊",
+        "美女",
+        "小姐姐",
+        "小可愛"
+      ]
+    },
+    {
+      "alt": "你好壞喔",
+      "url": "https://r2.uploads.tw/2026/12/IdypHu5ELa.webp",
+      "keywords": [
+        "好壞",
+        "很壞",
+        "太壞",
+        "壞壞",
+        "壞蛋",
+        "壞心",
+        "邪惡",
+        "惡作劇",
+        "嘴賤",
+        "好賤",
+        "腹黑",
+        "缺德",
+        "調皮",
+        "我壞嗎",
+        "幹壞事",
+        "耍壞",
+        "報復",
+        "整人",
+        "搞破壞"
+      ]
+    },
+    {
+      "alt": "這樣是很秘密的喔",
+      "url": "https://r2.uploads.tw/2026/12/OfONZq1VP4.webp",
+      "keywords": [
+        "秘密",
+        "保密",
+        "不要說",
+        "別告訴",
+        "偷偷",
+        "八卦",
+        "隱私",
+        "小聲",
+        "藏起來",
+        "密碼",
+        "偷吃",
+        "暗戀",
+        "告訴別人",
+        "說溜嘴",
+        "你是怎麼",
+        "你為什麼",
+        "別講"
+      ]
+    },
+    {
+      "alt": "好吧謝謝再見拜拜",
+      "url": "https://r2.uploads.tw/2026/12/ayPlQ7Qmh2.webp",
+      "keywords": [
+        "再見",
+        "拜拜",
+        "掰掰",
+        "bye",
+        "byebye",
+        "謝謝",
+        "感謝",
+        "多謝",
+        "晚安",
+        "我要走了",
+        "先這樣",
+        "結束",
+        "告辭",
+        "下線",
+        "不問了",
+        "滾蛋",
+        "沒事了",
+        "88",
+        "886",
+        "收工"
+      ]
+    },
+    {
+      "alt": "的確是蠻讓我心碎的",
+      "url": "https://r2.uploads.tw/2026/12/2atKppbgDp.webp",
+      "keywords": [
+        "心碎",
+        "你好遜",
+        "好傷心",
+        "很傷心",
+        "失望",
+        "痛心",
+        "心痛",
+        "被甩",
+        "被拒絕",
+        "沒中",
+        "落榜",
+        "沒過",
+        "當掉",
+        "悲傷",
+        "好慘",
+        "玻璃心",
+        "哭哭",
+        "你好爛",
+        "難受",
+        "扎心",
+        "破防"
+      ]
+    },
+    {
+      "alt": "老弟你負責搞笑的是嗎",
+      "url": "https://r2.uploads.tw/2026/12/CuOpZrckKQ.webp",
+      "keywords": [
+        "講笑話",
+        "笑話",
+        "冷笑話",
+        "搞笑",
+        "小丑",
+        "喜劇",
+        "老弟",
+        "耍寶",
+        "諧星",
+        "綜藝",
+        "表演",
+        "幽默",
+        "講個笑話",
+        "逗我",
+        "你喜歡我",
+        "說個笑話",
+        "我喜歡你"
+      ]
+    }
+  ],
+  "fallbackDatabase": [
+    {
+      "alt": "你好像清蒸花枝喔",
+      "url": "https://r2.uploads.tw/2026/12/Y1FSeYrOE2.webp",
+      "keywords": []
+    },
+    {
+      "alt": "這個問題有人問過了",
+      "url": "https://r2.uploads.tw/2026/12/KWfWsr6Wad.webp",
+      "keywords": []
+    },
+    {
+      "alt": "臭小鬼，這個問題你問過了不要浪費我的時間",
+      "url": "https://r2.uploads.tw/2026/12/qCSuKV8diC.webp",
+      "keywords": []
+    }
+  ]
+}
+</script>
+
+    <script>
+        const STORAGE_KEY = "magic_conch_data_v1";
+
+        const samplePrompts = [
+            "今天晚餐吃什麼？",
+            "講個笑話來聽聽",
+            "你該不會在騙我吧？",
+            "我今天好累不想上班",
+            "明天會下雨嗎？"
+        ];
+
+        const chatBox = document.getElementById("chatBox");
+        const chatForm = document.getElementById("chatForm");
+        const userInput = document.getElementById("userInput");
+        const clearBtn = document.getElementById("clearBtn");
+        const toastEl = document.getElementById("toast");
+
+        // 編輯器元素
+        const openEditorBtn = document.getElementById("openEditorBtn");
+        const closeEditorBtn = document.getElementById("closeEditorBtn");
+        const editorModal = document.getElementById("editorModal");
+        const editorSearch = document.getElementById("editorSearch");
+        const filterTabs = document.getElementById("filterTabs");
+        const addItemBtn = document.getElementById("addItemBtn");
+        const editorList = document.getElementById("editorList");
+        const resetDataBtn = document.getElementById("resetDataBtn");
+        const importJsonBtn = document.getElementById("importJsonBtn");
+        const exportJsonBtn = document.getElementById("exportJsonBtn");
+        const importFileInput = document.getElementById("importFileInput");
+        const downloadHtmlBtn = document.getElementById("downloadHtmlBtn");
+        const saveEditorBtn = document.getElementById("saveEditorBtn");
+
+        let appData = loadData();
+        let lastUrl = null;
+        let toastTimer = null;
+
+        // 編輯器狀態
+        let draftItems = [];
+        let currentFilter = "all";
+        let isDirty = false;
+
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove("show");
+            }, 2400);
+        }
+
+        function getEmbeddedData() {
+            const el = document.getElementById("conchData");
+            try {
+                const parsed = JSON.parse(el.textContent);
+                return {
+                    updatedAt: Number(parsed.updatedAt) || 0,
+                    imageDatabase: Array.isArray(parsed.imageDatabase) ? parsed.imageDatabase : [],
+                    fallbackDatabase: Array.isArray(parsed.fallbackDatabase) ? parsed.fallbackDatabase : []
+                };
+            } catch (e) {
+                return { updatedAt: 0, imageDatabase: [], fallbackDatabase: [] };
+            }
+        }
+
+        function loadData() {
+            const embedded = getEmbeddedData();
+            try {
+                const savedRaw = localStorage.getItem(STORAGE_KEY);
+                if (savedRaw) {
+                    const saved = JSON.parse(savedRaw);
+                    if (saved && Array.isArray(saved.imageDatabase) && Array.isArray(saved.fallbackDatabase)) {
+                        const savedTime = Number(saved.updatedAt) || 0;
+                        if (savedTime >= embedded.updatedAt) {
+                            return {
+                                updatedAt: savedTime,
+                                imageDatabase: saved.imageDatabase,
+                                fallbackDatabase: saved.fallbackDatabase
+                            };
+                        }
+                    }
+                }
+            } catch (e) {
+                // 瀏覽器限制 localStorage 時直接使用內建資料
+            }
+            return embedded;
+        }
+
+        function saveDataToStorage(data) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function parseKeywords(raw) {
+            const parts = String(raw || "").split(/[,，、\n]+/);
+            const seen = new Set();
+            const result = [];
+            for (const part of parts) {
+                const trimmed = part.trim();
+                const lower = trimmed.toLowerCase();
+                if (trimmed && !seen.has(lower)) {
+                    seen.add(lower);
+                    result.push(trimmed);
+                }
+            }
+            return result;
+        }
+
+        function toDraftList(data) {
+            const kwItems = (data.imageDatabase || []).map((item) => ({
+                alt: item.alt || "",
+                url: item.url || "",
+                keywordsText: Array.isArray(item.keywords) ? item.keywords.join("、") : "",
+                isFallback: false
+            }));
+            const fbItems = (data.fallbackDatabase || []).map((item) => ({
+                alt: item.alt || "",
+                url: item.url || "",
+                keywordsText: Array.isArray(item.keywords) ? item.keywords.join("、") : "",
+                isFallback: true
+            }));
+            return [...kwItems, ...fbItems];
+        }
+
+        function fromDraftList(list) {
+            const imageDatabase = [];
+            const fallbackDatabase = [];
+            for (const item of list) {
+                const url = item.url.trim();
+                const alt = item.alt.trim();
+                const keywords = parseKeywords(item.keywordsText);
+                if (!url && !alt) continue;
+                if (item.isFallback) {
+                    fallbackDatabase.push({ alt, url, keywords });
+                } else {
+                    imageDatabase.push({ alt, url, keywords });
+                }
+            }
+            return {
+                updatedAt: Date.now(),
+                imageDatabase,
+                fallbackDatabase
+            };
+        }
+
+        // ====== 對話介面 ======
+        function scrollToBottom() {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function renderWelcomeMessage() {
+            chatBox.innerHTML = "";
+            const welcome = document.createElement("div");
+            welcome.className = "message bot";
+            welcome.textContent = "你好！拉動拉環問神奇海螺任何問題吧。";
+
+            const hints = document.createElement("div");
+            hints.className = "quick-hints";
+            for (const text of samplePrompts) {
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.className = "hint-chip";
+                chip.textContent = text;
+                chip.addEventListener("click", () => handleQuestion(text));
+                hints.appendChild(chip);
+            }
+            welcome.appendChild(hints);
+            chatBox.appendChild(welcome);
+        }
+
+        function appendUserMessage(text) {
+            const msgDiv = document.createElement("div");
+            msgDiv.className = "message user";
+            msgDiv.textContent = text;
+            chatBox.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        function appendThinkingBubble() {
+            const msgDiv = document.createElement("div");
+            msgDiv.className = "message bot thinking";
+            msgDiv.textContent = "神奇海螺思考中…";
+            chatBox.appendChild(msgDiv);
+            scrollToBottom();
+            return msgDiv;
+        }
+
+        function replaceWithReply(bubble, result) {
+            const { item, matchedKeywords, isFallback } = result;
+            if (!item || !item.url) {
+                bubble.className = "message bot";
+                bubble.textContent = (item && item.alt) || "神奇海螺目前沒有圖片可回覆。";
+                scrollToBottom();
+                return;
+            }
+
+            bubble.className = "message bot img-reply";
+            bubble.innerHTML = "";
+
+            const img = document.createElement("img");
+            img.src = item.url;
+            img.alt = item.alt || "神奇海螺回覆";
+            img.title = isFallback
+                ? `${item.alt}（預設回覆）`
+                : `${item.alt}（命中：${matchedKeywords.join("、")}）`;
+            img.onload = scrollToBottom;
+            img.onerror = function () {
+                bubble.className = "message bot";
+                bubble.textContent = item.alt || "圖片載入失敗";
+                scrollToBottom();
+            };
+
+            bubble.appendChild(img);
+            scrollToBottom();
+        }
+
+        function pickRandom(candidates) {
+            if (candidates.length === 1) return candidates[0];
+            const filtered = candidates.filter((entry) => entry.item.url !== lastUrl);
+            const pool = filtered.length > 0 ? filtered : candidates;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function findBestReply(question) {
+            const cleanQuestion = question.toLowerCase();
+            let maxScore = 0;
+            let bestMatches = [];
+
+            for (const item of appData.imageDatabase) {
+                let score = 0;
+                const matchedKeywords = [];
+                const kws = Array.isArray(item.keywords) ? item.keywords : [];
+
+                for (const keyword of kws) {
+                    const kw = String(keyword).trim().toLowerCase();
+                    if (kw && cleanQuestion.includes(kw)) {
+                        score += kw.length;
+                        matchedKeywords.push(keyword);
+                    }
+                }
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestMatches = [{ item, matchedKeywords, isFallback: false }];
+                } else if (score > 0 && score === maxScore) {
+                    bestMatches.push({ item, matchedKeywords, isFallback: false });
+                }
+            }
+
+            let chosen;
+            if (bestMatches.length > 0) {
+                chosen = pickRandom(bestMatches);
+            } else if (appData.fallbackDatabase.length > 0) {
+                const fbCandidates = appData.fallbackDatabase.map((item) => ({
+                    item,
+                    matchedKeywords: [],
+                    isFallback: true
+                }));
+                chosen = pickRandom(fbCandidates);
+            } else {
+                chosen = {
+                    item: { alt: "找不到對應圖片，也沒有設定預設回覆圖片。", url: "" },
+                    matchedKeywords: [],
+                    isFallback: true
+                };
+            }
+
+            if (chosen.item && chosen.item.url) {
+                lastUrl = chosen.item.url;
+            }
+            return chosen;
+        }
+
+        function handleQuestion(rawText) {
+            const question = rawText.trim();
+            if (!question) return;
+
+            appendUserMessage(question);
+            userInput.value = "";
+
+            const thinkingBubble = appendThinkingBubble();
+            const replyResult = findBestReply(question);
+
+            setTimeout(() => {
+                replaceWithReply(thinkingBubble, replyResult);
+            }, 350);
+        }
+
+        chatForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            handleQuestion(userInput.value);
+        });
+
+        clearBtn.addEventListener("click", function () {
+            lastUrl = null;
+            renderWelcomeMessage();
+        });
+
+        // ====== 關鍵字編輯器 ======
+        function updateFilterTabCounts() {
+            const allCount = draftItems.length;
+            const fbCount = draftItems.filter((i) => i.isFallback).length;
+            const kwCount = allCount - fbCount;
+
+            const tabs = filterTabs.querySelectorAll(".filter-tab");
+            tabs.forEach((tab) => {
+                const f = tab.dataset.filter;
+                tab.classList.toggle("active", f === currentFilter);
+                if (f === "all") tab.textContent = `全部 (${allCount})`;
+                if (f === "keyword") tab.textContent = `關鍵字回覆 (${kwCount})`;
+                if (f === "fallback") tab.textContent = `預設回覆 (${fbCount})`;
+            });
+        }
+
+        function renderThumb(container, url, alt) {
+            container.innerHTML = "";
+            if (!url.trim()) {
+                container.textContent = "尚無圖片";
+                return;
+            }
+            const img = document.createElement("img");
+            img.src = url.trim();
+            img.alt = alt || "預覽";
+            img.loading = "lazy";
+            img.onerror = function () {
+                container.textContent = "圖片無法預覽";
+            };
+            container.appendChild(img);
+        }
+
+        function renderEditorList() {
+            updateFilterTabCounts();
+            editorList.innerHTML = "";
+
+            const query = editorSearch.value.trim().toLowerCase();
+            const visible = draftItems.filter((item) => {
+                if (currentFilter === "keyword" && item.isFallback) return false;
+                if (currentFilter === "fallback" && !item.isFallback) return false;
+                if (!query) return true;
+                return (
+                    item.alt.toLowerCase().includes(query) ||
+                    item.keywordsText.toLowerCase().includes(query) ||
+                    item.url.toLowerCase().includes(query)
+                );
+            });
+
+            if (visible.length === 0) {
+                const empty = document.createElement("div");
+                empty.className = "editor-empty";
+                empty.textContent = "找不到符合條件的圖片項目。";
+                editorList.appendChild(empty);
+                return;
+            }
+
+            const frag = document.createDocumentFragment();
+            for (const item of visible) {
+                const card = document.createElement("div");
+                card.className = item.isFallback ? "editor-card is-fallback" : "editor-card";
+
+                const thumbWrap = document.createElement("div");
+                thumbWrap.className = "editor-thumb-wrap";
+                renderThumb(thumbWrap, item.url, item.alt);
+
+                const fields = document.createElement("div");
+                fields.className = "editor-fields";
+
+                // 第一列：字幕 + 類型 + 刪除
+                const rowTop = document.createElement("div");
+                rowTop.className = "editor-row-top";
+
+                const altInput = document.createElement("input");
+                altInput.type = "text";
+                altInput.className = "field-alt";
+                altInput.placeholder = "圖片字幕／說明";
+                altInput.value = item.alt;
+                altInput.addEventListener("input", () => {
+                    item.alt = altInput.value;
+                    isDirty = true;
+                });
+
+                const modeSelect = document.createElement("select");
+                modeSelect.className = "field-mode";
+                const optKw = document.createElement("option");
+                optKw.value = "keyword";
+                optKw.textContent = "關鍵字回覆";
+                const optFb = document.createElement("option");
+                optFb.value = "fallback";
+                optFb.textContent = "預設回覆（找不到時）";
+                modeSelect.appendChild(optKw);
+                modeSelect.appendChild(optFb);
+                modeSelect.value = item.isFallback ? "fallback" : "keyword";
+                modeSelect.addEventListener("change", () => {
+                    item.isFallback = modeSelect.value === "fallback";
+                    isDirty = true;
+                    renderEditorList();
+                });
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "btn-del";
+                delBtn.textContent = "刪除";
+                delBtn.addEventListener("click", () => {
+                    const label = item.alt || "這張圖片";
+                    if (!confirm(`確定要刪除「${label}」嗎？`)) return;
+                    const idx = draftItems.indexOf(item);
+                    if (idx !== -1) draftItems.splice(idx, 1);
+                    isDirty = true;
+                    renderEditorList();
+                });
+
+                rowTop.appendChild(altInput);
+                rowTop.appendChild(modeSelect);
+                rowTop.appendChild(delBtn);
+
+                // 第二列：圖片網址
+                const urlInput = document.createElement("input");
+                urlInput.type = "text";
+                urlInput.className = "field-url";
+                urlInput.placeholder = "圖片網址（https://...）或同資料夾檔名";
+                urlInput.value = item.url;
+                urlInput.addEventListener("input", () => {
+                    item.url = urlInput.value;
+                    isDirty = true;
+                });
+                urlInput.addEventListener("change", () => {
+                    renderThumb(thumbWrap, item.url, item.alt);
+                });
+
+                // 第三列：關鍵字標籤與數量
+                const kwLabel = document.createElement("div");
+                kwLabel.className = "field-kw-label";
+                const kwTitle = document.createElement("span");
+                kwTitle.textContent = item.isFallback
+                    ? "此圖目前設為預設回覆（切回關鍵字回覆後會保留原關鍵字）"
+                    : "觸發關鍵字（以逗號、頓號或換行分隔）";
+                const kwCount = document.createElement("span");
+                const countNow = parseKeywords(item.keywordsText).length;
+                kwCount.textContent = item.isFallback ? "預設池" : `共 ${countNow} 個詞`;
+                kwLabel.appendChild(kwTitle);
+                kwLabel.appendChild(kwCount);
+
+                const kwInput = document.createElement("textarea");
+                kwInput.className = "field-kw";
+                kwInput.placeholder = "例如：漢堡、美味蟹堡、吃什麼、餓了";
+                kwInput.value = item.keywordsText;
+                kwInput.disabled = item.isFallback;
+                kwInput.addEventListener("input", () => {
+                    item.keywordsText = kwInput.value;
+                    isDirty = true;
+                    kwCount.textContent = `共 ${parseKeywords(item.keywordsText).length} 個詞`;
+                });
+
+                fields.appendChild(rowTop);
+                fields.appendChild(urlInput);
+                fields.appendChild(kwLabel);
+                fields.appendChild(kwInput);
+
+                card.appendChild(thumbWrap);
+                card.appendChild(fields);
+                frag.appendChild(card);
+            }
+
+            editorList.appendChild(frag);
+        }
+
+        function openEditor() {
+            draftItems = toDraftList(appData);
+            currentFilter = "all";
+            editorSearch.value = "";
+            isDirty = false;
+            editorModal.classList.add("open");
+            renderEditorList();
+        }
+
+        function closeEditor(force = false) {
+            if (!force && isDirty) {
+                if (!confirm("還有尚未儲存的修改，確定要直接關閉嗎？")) return;
+            }
+            editorModal.classList.remove("open");
+            isDirty = false;
+        }
+
+        function commitDraft() {
+            appData = fromDraftList(draftItems);
+            isDirty = false;
+            return saveDataToStorage(appData);
+        }
+
+        function downloadUpdatedHtml() {
+            const stored = commitDraft();
+            const clone = document.documentElement.cloneNode(true);
+
+            const dataEl = clone.querySelector("#conchData");
+            if (dataEl) {
+                dataEl.textContent =
+                    "\n" + JSON.stringify(appData, null, 2).replace(/<\/script>/gi, "<\\/script>") + "\n";
+            }
+
+            // 清除對話與編輯器暫存畫面，保持下載檔乾淨
+            const cloneChat = clone.querySelector("#chatBox");
+            if (cloneChat) cloneChat.innerHTML = "";
+            const cloneModal = clone.querySelector("#editorModal");
+            if (cloneModal) cloneModal.classList.remove("open");
+            const cloneList = clone.querySelector("#editorList");
+            if (cloneList) cloneList.innerHTML = "";
+            const cloneToast = clone.querySelector("#toast");
+            if (cloneToast) {
+                cloneToast.classList.remove("show");
+                cloneToast.textContent = "";
+            }
+            const cloneInput = clone.querySelector("#userInput");
+            if (cloneInput) cloneInput.setAttribute("value", "");
+            const cloneSearch = clone.querySelector("#editorSearch");
+            if (cloneSearch) cloneSearch.setAttribute("value", "");
+
+            const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+            const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "magic-conch.html";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+
+            showToast(stored ? "已下載新版 magic-conch.html！" : "已下載新版 magic-conch.html（本機無法寫入暫存）");
+        }
+
+        openEditorBtn.addEventListener("click", openEditor);
+        closeEditorBtn.addEventListener("click", () => closeEditor(false));
+
+        editorModal.addEventListener("click", (event) => {
+            if (event.target === editorModal) closeEditor(false);
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && editorModal.classList.contains("open")) {
+                closeEditor(false);
+            }
+        });
+
+        editorSearch.addEventListener("input", renderEditorList);
+
+        filterTabs.addEventListener("click", (event) => {
+            const btn = event.target.closest(".filter-tab");
+            if (!btn) return;
+            currentFilter = btn.dataset.filter;
+            renderEditorList();
+        });
+
+        addItemBtn.addEventListener("click", () => {
+            draftItems.unshift({
+                alt: "",
+                url: "",
+                keywordsText: "",
+                isFallback: currentFilter === "fallback"
+            });
+            editorSearch.value = "";
+            isDirty = true;
+            renderEditorList();
+            editorList.scrollTop = 0;
+        });
+
+        saveEditorBtn.addEventListener("click", () => {
+            const stored = commitDraft();
+            editorModal.classList.remove("open");
+            showToast(
+                stored
+                    ? "已儲存並套用新的關鍵字設定！"
+                    : "已套用設定，但瀏覽器不允許寫入暫存，建議點「下載新版 HTML」保存。"
+            );
+        });
+
+        resetDataBtn.addEventListener("click", () => {
+            if (!confirm("確定要放棄所有自訂修改，恢復成這個 HTML 檔案內建的預設關鍵字嗎？")) return;
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+            appData = getEmbeddedData();
+            draftItems = toDraftList(appData);
+            isDirty = false;
+            renderEditorList();
+            showToast("已恢復為檔案內建預設值");
+        });
+
+        exportJsonBtn.addEventListener("click", () => {
+            const dataToExport = fromDraftList(draftItems);
+            const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: "application/json;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "magic-conch-keywords.json";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            showToast("已匯出 magic-conch-keywords.json");
+        });
+
+        importJsonBtn.addEventListener("click", () => {
+            importFileInput.value = "";
+            importFileInput.click();
+        });
+
+        importFileInput.addEventListener("change", () => {
+            const file = importFileInput.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result));
+                    if (!parsed || !Array.isArray(parsed.imageDatabase) || !Array.isArray(parsed.fallbackDatabase)) {
+                        throw new Error("格式不正確");
+                    }
+                    draftItems = toDraftList(parsed);
+                    isDirty = true;
+                    renderEditorList();
+                    showToast("已匯入設定，請確認後按「儲存並套用」");
+                } catch (e) {
+                    alert("匯入失敗：請確認這是從本網頁匯出的正確 JSON 檔案。");
+                }
+            };
+            reader.readAsText(file, "UTF-8");
+        });
+
+        downloadHtmlBtn.addEventListener("click", downloadUpdatedHtml);
+
+        // 初始化歡迎訊息
+        renderWelcomeMessage();
+    </script>
+
+</body></html>
